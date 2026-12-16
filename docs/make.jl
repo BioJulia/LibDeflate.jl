@@ -12,7 +12,7 @@ end
 
 DocMeta.setdocmeta!(LibDeflate, :DocTestSetup, meta; recursive = true)
 
-makedocs(
+makedocs(;
     modules = [LibDeflate, LibDeflate.LibDeflateErrors],
     repo = Documenter.Remotes.GitHub("BioJulia", "LibDeflate.jl"),
     sitename = "LibDeflate.jl",
