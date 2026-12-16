@@ -605,7 +605,7 @@ end
     deflate_compress_bound(
         compressor::Compressor,
         input_size::UInt
-    mi)::Union{LibDeflateError, UInt}
+    )::Union{LibDeflateError, UInt}
 
 Return a worst-case upper bound on the number of bytes produced by
 [`compress!`](@ref) when compressing `input_size` bytes with `compressor`.
@@ -631,7 +631,11 @@ function deflate_compress_bound(
             compressor::Ptr{Cvoid}, input_size::Csize_t
         )::Csize_t
     end
-    return bound < input_size ? LibDeflateErrors.overflow : bound
+    # libdeflate >= 1.27 saturates to SIZE_MAX on overflow, while older versions
+    # had a bug where the result could silently wrap around. The documented
+    # guarantee bound >= input_size catches most of those wrap-arounds.
+    overflowed = (bound == typemax(UInt)) | (bound < input_size)
+    return overflowed ? LibDeflateErrors.overflow : bound
 end
 
 """
